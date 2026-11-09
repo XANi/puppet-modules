@@ -218,3 +218,8 @@ repos:
         release: stable
         repos: main
         keyring: /etc/apt/gpg-keys-puppet/brave.pub
+    opentofu:
+        location: https://packages.opentofu.org/opentofu/tofu/any/
+        release: any
+        repos: main
+        keyring: /etc/apt/gpg-keys-puppet/opentofu.pub
