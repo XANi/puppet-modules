@@ -1,0 +1,22 @@
+# <%= __FILE__.gsub(/.*?modules\//,'puppet:///modules/') %>
+[Unit]
+Description=Forgejo Runner
+Documentation=https://forgejo.org/docs/latest/admin/actions/
+Wants=network-online.target
+After=network-online.target systemd-user-sessions.service
+
+[Service]
+User=<%= @user %>
+Group=<%= @group %>
+WorkingDirectory=<%= @home %>
+# rootless podman socket is in user's runtime dir; uid is only known at runtime so resolve it in shell
+# ($$ is literal $ for systemd). If podman socket isn't up yet (boot), Restart= takes care of it
+ExecStart=/bin/sh -c 'export XDG_RUNTIME_DIR=/run/user/$$(id -u); export DOCKER_HOST=unix://$${XDG_RUNTIME_DIR}/podman/podman.sock; exec /usr/local/bin/forgejo-runner daemon --config <%= @config_dir %>/config.yml'
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=10
+# allow configured shutdown_timeout to be effective, rather than overridden by systemd
+TimeoutStopSec=infinity
+
+[Install]
+WantedBy=multi-user.target

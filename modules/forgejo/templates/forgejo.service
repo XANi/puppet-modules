@@ -1,0 +1,25 @@
+# <%= __FILE__.gsub(/.*?modules\//,'puppet:///modules/') %>
+[Unit]
+Description=Forgejo
+Documentation=https://forgejo.org/docs/latest/
+After=network.target postgresql.service mariadb.service mysql.service
+RequiresMountsFor=<%= @work_path %>
+
+[Service]
+Type=simple
+User=<%= @user %>
+Group=<%= @group %>
+WorkingDirectory=<%= @work_path %>
+Environment=USER=<%= @user %> HOME=<%= @home %> FORGEJO_WORK_DIR=<%= @work_path %>
+ExecStart=/usr/local/bin/forgejo web --config <%= @config_dir %>/app.ini
+<%- if @start_ssh_server && @ssh_listen_port < 1024 -%>
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+<%- end -%>
+Restart=always
+RestartSec=10
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
