@@ -45,13 +45,18 @@ class forgejo::server (
     String $user = 'git',
     String $group = 'git',
     String $home = '/home/git',
-    String $work_path = '/var/lib/forgejo',
+    # data (repos, db, lfs, logs) lives in git user's home by default
+    String $work_path = $home,
     String $config_dir = '/etc/forgejo',
     Boolean $manage_user = true,
     Boolean $manage_workdir = true,
     Hash[Enum['secret_key','internal_token','jwt_secret','lfs_jwt_secret'], String[1]] $secrets = {},
     Hash $settings = {},
     Hash $runners = {},
+    # create initial admin (only if instance has no admin yet), random password
+    # gets saved to ${config_dir}/initial-admin-password (root-only), must be changed on first login
+    Optional[String[1]] $admin_user = undef,
+    Optional[String[1]] $admin_email = undef,
 ) {
     # remember to change checksums too!
     $version = '17.0.2'
@@ -256,6 +261,26 @@ class forgejo::server (
     service { 'forgejo':
         ensure => running,
         enable => true,
+    }
+
+    if $admin_user {
+        $admin_mail = pick($admin_email, "${admin_user}@${domain}")
+        $admin_pw_file = "${config_dir}/initial-admin-password"
+        $fj = "runuser -u ${user} -- env HOME=${home} USER=${user} ${bin} --config '${config_dir}/app.ini' --work-path '${work_path}'"
+        # runs as root so output can land in root-only file; whole output is saved
+        # ("generated random password is '...'") so nothing is lost if format changes
+        exec { 'forgejo-initial-admin':
+            provider  => shell,
+            command   => "umask 077; out=\$(${fj} admin user create --admin --username '${admin_user}' --email '${admin_mail}' --random-password --must-change-password) && printf '%s\\n' \"\$out\" > '${admin_pw_file}'",
+            unless    => "${fj} admin user list --admin | tail -n +2 | grep -q .",
+            creates   => $admin_pw_file,
+            cwd       => $work_path,
+            path      => ['/usr/local/bin', '/usr/bin', '/bin', '/usr/sbin', '/sbin'],
+            # on first run DB migrations happen on service start, give it a moment
+            tries     => 6,
+            try_sleep => 5,
+            require   => [Service['forgejo'], File[$config_dir]],
+        }
     }
 
     $runners.each |$name, $params| {
