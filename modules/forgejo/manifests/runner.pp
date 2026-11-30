@@ -34,6 +34,10 @@ class forgejo::runner (
     # daily cleanup of old images/containers
     Boolean $prune = true,
     String $prune_older_than = '72h',
+    # pasta (rootless podman networking) copies host's IP into the container by default,
+    # so containers can't reach services on the host via host's own IP/hostname (connection refused).
+    # Give containers a separate address instead. Set to [] to keep podman default.
+    Array[String] $pasta_options = ['-a', '10.255.255.2', '-n', '24', '-g', '10.255.255.1'],
     Hash $settings = {},
 ) {
     # remember to change checksums too!
@@ -116,6 +120,24 @@ class forgejo::runner (
         tries     => 5,
         try_sleep => 3,
         require   => [Exec['forgejo-runner-linger'], Package['podman'], Package['dbus-user-session'], File_line["/etc/subuid-${user}"], File_line["/etc/subgid-${user}"]],
+    }
+
+    # per-user podman config; picked up when rootless netns is recreated (no containers running)
+    $pasta_toml = $pasta_options.map |$o| { "\"${o}\"" }.join(', ')
+    file { ["${home}/.config", "${home}/.config/containers"]:
+        ensure  => directory,
+        owner   => $user,
+        group   => $group,
+        mode    => "750",
+        require => User[$user],
+    }
+    file { "${home}/.config/containers/containers.conf":
+        ensure  => $pasta_options ? { [] => absent, default => file },
+        content => "# managed by puppet (forgejo::runner)\n[network]\npasta_options = [${pasta_toml}]\n",
+        owner   => $user,
+        group   => $group,
+        mode    => "644",
+        before  => Service['forgejo-runner'],
     }
 
     file { '/opt/forgejo-runner':
