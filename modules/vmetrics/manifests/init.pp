@@ -40,10 +40,10 @@ class vmetrics::common (
 
     }
     # remember to change checksums too!
-    $version = '1.136.0' # 1.157.0
+    $version = '1.157.0'
     archive { '/opt/vmetrics/utils.tar.gz':
         source        => "https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/v${version}/vmutils-linux-amd64-v${version}.tar.gz",
-        checksum      => 'ad238f5ab702319e10c6211d32f2b9aa69c0bdcabca13211d6cd3b62198326e8', # f797ecaa5045a8f8095a813a3b3e2ef697e4086affcc174547cf559768044862
+        checksum      => 'f797ecaa5045a8f8095a813a3b3e2ef697e4086affcc174547cf559768044862',
         checksum_type => 'sha256',
         extract       => true,
         extract_path  => '/opt/vmetrics/bin',
@@ -53,7 +53,7 @@ class vmetrics::common (
     }
     archive { '/opt/vmetrics/cluster.tar.gz':
         source        => "https://github.com/VictoriaMetrics/VictoriaMetrics/releases/download/v${version}/victoria-metrics-linux-amd64-v${version}-cluster.tar.gz",
-        checksum      => 'dc1a6ec218b3ab3ddd7fbf037d9e4c2f6b6ce2e0ca40ad389d2a5e6d599c4a58', # af4c1b6485ddb0150dd66123a8fba38dde13f29f43f4a707bb9408196fb0b03d
+        checksum      => 'af4c1b6485ddb0150dd66123a8fba38dde13f29f43f4a707bb9408196fb0b03d',
         checksum_type => 'sha256',
         extract       => true,
         extract_path  => '/opt/vmetrics/bin',
