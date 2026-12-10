@@ -159,7 +159,7 @@ repos:
     asbru:
         comment: Asbru Connection Manager
         location: https://dl.cloudsmith.io/public/asbru-cm/release/deb/debian
-        release: "%{::lsbdistcodename}"
+        release: trixie #"%{::lsbdistcodename}"
         repos: main
         keyring: /etc/apt/gpg-keys-puppet/asbru.pub
     grafana:
@@ -203,11 +203,6 @@ repos:
         release: "trixie"
         repos: main
         keyring: /etc/apt/gpg-keys-puppet/microsoft-prod.pub
-    hashicorp:
-        location: https://apt.releases.hashicorp.com
-        release: "trixie"
-        repos: main
-        keyring: /etc/apt/gpg-keys-puppet/hashicorp.pub
     vector:
         location: https://apt.vector.dev/
         release: stable
