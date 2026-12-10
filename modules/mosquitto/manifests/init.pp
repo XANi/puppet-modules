@@ -7,12 +7,12 @@ class mosquitto::server (
     $listener = "1883",
     Variant[Boolean[false],String,Integer] $ws_listener = false,
     Boolean $allow_anonymous = false,
-    Variant[Boolean[false],String] $persistent_client_expiration = "90d",
+    Variant[Boolean[false],String] $persistent_client_expiration = "7d",
     Variant[Boolean[false],String] $password_file = "/etc/mosquitto/passwd",
     Boolean $manage_password_file = true,
     Variant[Boolean[false],String] $server_cert = false,
 ){
-     stdlib::ensure_packages(['mosquitto'])
+    stdlib::ensure_packages(['mosquitto'])
     include mosquitto::client
 
     file { '/etc/mosquitto/conf.d/1000-general.conf':

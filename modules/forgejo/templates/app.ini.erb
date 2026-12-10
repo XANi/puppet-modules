@@ -1,0 +1,15 @@
+# <%= __FILE__.gsub(/.*?modules\//,'puppet:///modules/') %>
+<%-
+  fmt = lambda { |v| v.is_a?(Array) ? v.join(',') : v.to_s }
+  top = @config.fetch('', {})
+-%>
+<%- top.keys.sort.each do |k| next if top[k].nil? -%>
+<%= k %> = <%= fmt.call(top[k]) %>
+<%- end -%>
+<%- @config.keys.sort.each do |section| next if section == '' || @config[section].nil? -%>
+
+[<%= section %>]
+<%- @config[section].keys.sort.each do |k| next if @config[section][k].nil? -%>
+<%= k %> = <%= fmt.call(@config[section][k]) %>
+<%- end -%>
+<%- end -%>
