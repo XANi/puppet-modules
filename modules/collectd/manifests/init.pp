@@ -171,8 +171,23 @@ class collectd::plugin::ping::common (
         prio => 500,
     }
 }
-define collectd::plugin::ping {
+# $ip - optional address to ping. When set and different from $title, an
+#       /etc/hosts entry "${title}.collectd-ping" is created and used as ping
+#       target; the suffix is stripped by filter in collectd::plugin::ping::common
+#       so metrics are still reported under $title
+define collectd::plugin::ping (
+    Optional[Stdlib::IP::Address::Nosubnet] $ip = undef,
+) {
     include collectd::plugin::ping::common
+    if $ip and $ip != $title {
+        $target = "${title}.collectd-ping"
+        host { $target:
+            ip     => $ip,
+            before => Collectd::Conf["ping_${title}"],
+        }
+    } else {
+        $target = $title
+    }
     collectd::conf { "ping_${title}":
         content => template('collectd/p/ping.conf'),
     }
